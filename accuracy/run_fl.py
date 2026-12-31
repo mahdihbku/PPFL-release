@@ -37,18 +37,24 @@ from fl_helpers import Classifier1  # noqa: E402
 from ppfl.fl import FixedPointFedAvg, SecureFedAvg  # noqa: E402
 
 
-def load_sg(seed):
+def load_sg(seed, scaler_fit="train", row_index="drop"):
+    """The split depends only on y and the seed, so every scaler_fit and row_index setting uses the same rows.
+
+    The first CSV column has no name: it is the row index saved with the file, not a traffic feature.
+    """
     data = pd.read_csv(DATA / "datasets/data_without_ioa.csv").dropna()
-    X = data.drop("label", axis=1)
+    if row_index == "drop":
+        data = data.drop(columns="Unnamed: 0")
+    X = data.drop("label", axis=1).to_numpy(dtype=np.float64)
     y = LabelEncoder().fit_transform(data["label"])
-    X = StandardScaler().fit_transform(X)
     X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, stratify=y, random_state=seed)
-    return X_train, X_test, y_train, y_test, len(np.unique(y))
+    scaler = StandardScaler().fit(X_train if scaler_fit == "train" else X)
+    return scaler.transform(X_train), scaler.transform(X_test), y_train, y_test, len(np.unique(y))
 
 
-def load(dataset, seed):
+def load(dataset, seed, scaler_fit="train", row_index="drop"):
     if dataset == "sg":
-        return load_sg(seed)
+        return load_sg(seed, scaler_fit, row_index)
     mode = "binary" if dataset == "nsl_binary" else "multiclass"
     X_train, X_test, y_train, y_test, names = orig.load_nsl_kdd(
         DATA / "nsl-kdd/KDDTrain+.txt", DATA / "nsl-kdd/KDDTest+.txt", mode, False)
@@ -73,6 +79,10 @@ def main():
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--tau", type=int, default=2)
     ap.add_argument("--no-lhh", action="store_true")
+    ap.add_argument("--scaler-fit", choices=["train", "all"], default="train",
+                    help="SG only: rows the StandardScaler is fitted on ('all' reproduces the earlier runs)")
+    ap.add_argument("--row-index", choices=["drop", "keep"], default="drop",
+                    help="SG only: the CSV's unnamed row-index column ('keep' reproduces the earlier runs)")
     ap.add_argument("--frac-bits", type=int, default=16)
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
@@ -81,7 +91,7 @@ def main():
 
     device = orig.get_device()
     orig.set_seed(args.seed)
-    X_train, X_test, y_train, y_test, n_classes = load(args.dataset, args.seed)
+    X_train, X_test, y_train, y_test, n_classes = load(args.dataset, args.seed, args.scaler_fit, args.row_index)
     X_test_t = torch.tensor(X_test, dtype=torch.float32, device=device)
     y_test_t = torch.tensor(y_test, dtype=torch.long, device=device)
     if args.split == "iid":

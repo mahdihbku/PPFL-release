@@ -74,7 +74,7 @@ STAGES = ("before_shares", "before_subsum", "before_ack")  # honest failures, al
 
 
 def simulate(N, t_ratio, P, c_min, sel_p, q, adversary, K, R, A_max, rng, timing, tau=0,
-             withhold=True):
+             withhold=True, params=None, eligible=None):
     """tau = 0: any member failure aborts the attempt. tau > 0: up to tau failures are recovered in
     the same attempt (shares step, Case 3/4 recovery); more abort. Honest members fail with
     probability q at a uniformly chosen stage before the reveal. The adversary sees honest failures
@@ -86,7 +86,10 @@ def simulate(N, t_ratio, P, c_min, sel_p, q, adversary, K, R, A_max, rng, timing
     offline for the rest of the round, so the round is lost if a member that failed after uploading
     (before its sub-sum) is not a non-revealer, or if, once locked, a member of the set drops before
     uploading or an attempt aborts with honest failures. withhold: the adversary also withholds one
-    resubmission after its post-reveal abort (round lost)."""
+    resubmission after its post-reveal abort (round lost).
+
+    params: function N_e -> (c_min, p) applied at every election, N_e being the users not in cooldown
+    (None: fixed c_min and sel_p). eligible: list that receives N_e at every election."""
     T = int(round(t_ratio * N))
     corrupt = np.zeros(N, dtype=bool)
     corrupt[rng.choice(N, T, replace=False)] = True
@@ -99,7 +102,12 @@ def simulate(N, t_ratio, P, c_min, sel_p, q, adversary, K, R, A_max, rng, timing
         locked = blocked = False
         for a in range(A_max + 1):
             stats["elections"] += 1
-            sel = np.flatnonzero((cooldown < t) & (rng.random(N) < p))
+            active = cooldown < t
+            if eligible is not None:
+                eligible.append(int(active.sum()))
+            if params is not None:
+                c_min, p = params(int(active.sum()))
+            sel = np.flatnonzero(active & (rng.random(N) < p))
             C = sel.size
             if C < c_min:
                 stats["small"] += 1

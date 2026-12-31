@@ -1,0 +1,18 @@
+{
+  "dataset": "sg",
+  "split": "dirichlet",
+  "alpha": 1.0,
+  "mode": "secure",
+  "rounds": 100,
+  "num_clients": 5,
+  "epochs": 10,
+  "lr": 0.001,
+  "weight_decay": 0.0001,
+  "seed": 42,
+  "tau": 2,
+  "no_lhh": false,
+  "scaler_fit": "all",
+  "row_index": "drop",
+  "frac_bits": 16,
+  "out": "out_full_1724719/sg_dir10_secure_scalerall"
+}

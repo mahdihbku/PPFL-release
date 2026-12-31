@@ -216,18 +216,15 @@ def fig_distances(out):
 
 # ---------------------------------------------------------------- Fig. 5: accuracy
 ACC_DIR = RES / "20261026_accuracy"
-CODEC_DIR = RES / "20261103_accuracy_codec"
+SG_DIR = RES / "20261230_accuracy_sg"  # scaler fitted on the training rows, full protocol, 100 measured rounds
 PART = {"iid": ("i.i.d.", S1, "o"), "dir03": ("Dirichlet $\\alpha=0.3$", S2, "s"), "dir10": ("Dirichlet $\\alpha=1.0$", S3, "^")}
 
 
 def acc_curves(ds, split):
     """(rounds, fedavg, proposed) accuracy arrays."""
-    if ds == "sg" and split != "iid":
-        d = CODEC_DIR / f"sg_{split}_codec"
-        m = pd.read_csv(d / "metrics_filled.csv" if (d / "metrics_filled.csv").exists() else d / "metrics.csv")
-        return m["round"].values, m["accuracy_fedavg"].values, m["accuracy"].values
-    f = pd.read_csv(ACC_DIR / f"{ds}_{split}_fedavg/metrics.csv")
-    s = pd.read_csv(ACC_DIR / f"{ds}_{split}_secure/metrics.csv")
+    root = SG_DIR if ds == "sg" else ACC_DIR
+    f = pd.read_csv(root / f"{ds}_{split}_fedavg/metrics.csv")
+    s = pd.read_csv(root / f"{ds}_{split}_secure/metrics.csv")
     assert (f["round"].values == s["round"].values).all()
     return f["round"].values, f["accuracy"].values, s["accuracy"].values
 

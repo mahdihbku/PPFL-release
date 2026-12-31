@@ -1,7 +1,7 @@
 """Run Fig. 5 configurations sequentially, skipping completed runs.
 
   .venv/bin/python accuracy/run_all.py --out results/<YYYYMMDD>_accuracy
-  .venv/bin/python accuracy/run_all.py --out results/<dir> --datasets sg --splits dir03 dir10 --modes codec
+  .venv/bin/python accuracy/run_all.py --out results/<dir> --datasets sg --splits dir03 dir10
 """
 
 import argparse
@@ -17,9 +17,9 @@ MODES = ["fedavg", "secure"]  # "codec" = fixed-point codec only, see run_fl.py
 
 
 def done(run_dir: Path, rounds: int) -> bool:
-    """Complete if metrics.csv (or a filled copy, metrics_filled.csv) has all rounds."""
-    return any((run_dir / f).exists() and sum(1 for _ in (run_dir / f).open()) == rounds + 1
-               for f in ("metrics.csv", "metrics_filled.csv"))
+    """Complete if metrics.csv has all rounds."""
+    f = run_dir / "metrics.csv"
+    return f.exists() and sum(1 for _ in f.open()) == rounds + 1
 
 
 def main():

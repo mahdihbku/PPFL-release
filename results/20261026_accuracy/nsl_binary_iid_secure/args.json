@@ -1,0 +1,16 @@
+{
+  "dataset": "nsl_binary",
+  "split": "iid",
+  "alpha": 0.3,
+  "mode": "secure",
+  "rounds": 200,
+  "num_clients": 5,
+  "epochs": 10,
+  "lr": 0.001,
+  "weight_decay": 0.0001,
+  "seed": 42,
+  "tau": 2,
+  "no_lhh": false,
+  "frac_bits": 16,
+  "out": "results/20261026_accuracy/nsl_binary_iid_secure"
+}

@@ -85,7 +85,7 @@ for the VRF.
 brew install libsodium            # macOS; on Debian/Ubuntu: sudo apt install libsodium-dev
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -e ".[test,bench]"     # add ",fl" for the accuracy experiments (torch, scikit-learn)
-.venv/bin/python -m pytest tests/                        # 83 tests
+.venv/bin/python -m pytest tests/                        # 95 tests
 ```
 
 Set `PPFL_NATIVE_SODIUM=0` to force the PyNaCl fallback.
@@ -105,7 +105,7 @@ system = System(Params(n_users=N, length=P, L=0, c_min=c_min, tau=2, select_p=p)
 rng = np.random.default_rng(0)
 updates = {i: rng.normal(0, 0.1, P) for i in range(N)}
 result = system.run_round(1, updates, Behavior(drop_before_submit={3, 17}))
-print(result.status, len(result.attempts[-1].committee), len(result.participants))   # ok 35 198
+print(result.status, len(result.attempts[-1].committee), len(result.participants))   # ok, committee size (varies), 198
 ```
 
 `Behavior` injects faults and attacks: dropped users and members (`member_drop`), a server that adds a delta
@@ -128,12 +128,26 @@ All scripts write to a new directory under `results/`. Default configuration: `T
 | Per-role computation (Figs. 6-7) | `python bench/role_timing.py --roles vrf client member server --out results/<dir>` |
 | SecAgg / SecAgg+ timing (Fig. 9) | `python bench/baseline_timing.py --out results/<dir>` and `--bell-gamma 0.1 --bell-deltas 0.05 0.1` |
 | Recovery cost | `python bench/recovery_timing.py --out results/<dir>` |
-| Liveness under member dropout (Fig. 10) | `python bench/liveness.py --timing results/<role-timing-dir> --out results/<dir>` |
+| Liveness under member dropout (Fig. 10) | `python bench/liveness.py --timing results/20261020_role_timing_native_msm --out results/<dir>` |
+| Committee security under cooldown (Secs. VI and VII-D) | `python bench/cooldown_eligibility.py --timing results/20261020_role_timing_native_msm --out results/<dir>` |
 | End-to-end byte check | `python bench/e2e_validate.py --n 1000 --c-min 10 --workers 10 --timing results/<role-timing-dir> --out results/<dir>` |
-| Accuracy (Fig. 5) | `python accuracy/run_all.py --out results/<dir>` |
+| Accuracy (Fig. 5) | `python accuracy/run_all.py --out results/<dir>` (needs the datasets, see below) |
+| Smart-grid accuracy summary | `python bench/accuracy_sg_compare.py results/20261230_accuracy_sg` |
 | All figures | `python figures/make_figures.py --out results/<dir>` |
 
 The figures of the paper are in [`figures/paper/`](figures/paper) (PDF and SVG, with the numbers quoted in the text in `numbers.txt`). The measurements they are drawn from are included under `results/`, so `python figures/make_figures.py --out results/<dir>` regenerates them directly; to plot new measurements, point the result paths at the top of each section of `figures/make_figures.py` to your output directories.
+
+| Measurements | Used for |
+|---|---|
+| `results/20261103_fig4_threshold_rho10/` | Fig. 4 |
+| `results/20261230_accuracy_sg/` | Fig. 5(a), smart-grid dataset |
+| `results/20261026_accuracy/` | Fig. 5(b)-(c), NSL-KDD |
+| `results/20261103_timing_fg/` | Figs. 6, 7, and 9 (computation) |
+| `results/20261116_comm_grid_tau2_ack/` | Figs. 8 and 9 (communication) |
+| `results/20261103_flamingo/` | Fig. 9, Flamingo |
+| `results/20261116_liveness_ack/` | Fig. 10 |
+| `results/20261230_cooldown_eligibility/` | committee security under cooldown |
+| `results/20261020_role_timing_native_msm/` | timing input of the two simulations |
 
 **Timing methodology.** On machines with performance and efficiency cores, the same benchmark can differ by
 2-3x between processes depending on core placement and background load. We run every timing benchmark in the
@@ -162,6 +176,15 @@ build on recent systems; the protocol only needs `numpy`, `pandas`, `dill`, `lib
 
 - `data/nsl-kdd/KDDTrain+.txt`, `data/nsl-kdd/KDDTest+.txt`: [NSL-KDD](https://www.unb.ca/cic/datasets/nsl.html);
 - `data/datasets/data_without_ioa.csv`: the IEC 60870-5-104 smart-grid dataset of Teryak et al. (2023).
+
+Neither dataset is redistributed here. All runs use 5 clients, 10 local epochs per round, and seed 42, for 100 rounds
+(smart grid, NSL-KDD multi-class) or 200 rounds (NSL-KDD binary); the settings of each included run are in its
+`args.json`. In `secure` mode, every round executes the full protocol, and `metrics.csv` gives the largest
+per-parameter deviation from plain FedAvg of the same local models (for the smart-grid runs, also the accuracy of that
+plain FedAvg model). The `codec` mode of `run_fl.py` applies only the fixed-point encoding, which gives the
+same aggregate bit for bit (`tests/test_fl.py`); no curve of the paper uses it. For the smart-grid dataset, 80% of the
+samples are used for training; the split is made first, the scaler is fitted on the training samples only, and the row
+index saved in the file is not used as a feature. `--scaler-fit all` fits the scaler on all samples, for comparison.
 
 The training code (model, splits, local training, plain FedAvg) is in `accuracy/fl_helpers.py`; only the
 aggregation differs between the FedAvg and the secure runs.

@@ -1,7 +1,7 @@
 C_min(tau=2, T/N=10%, E=4000) = 20
-accuracy sg iid: final FedAvg 0.9876 proposed 0.9837 max|diff| 0.0089
-accuracy sg dir03: final FedAvg 0.9381 proposed 0.9381 max|diff| 0.0000
-accuracy sg dir10: final FedAvg 0.9381 proposed 0.9381 max|diff| 0.0000
+accuracy sg iid: final FedAvg 0.9809 proposed 0.9841 max|diff| 0.0118
+accuracy sg dir03: final FedAvg 0.9624 proposed 0.9601 max|diff| 0.0056
+accuracy sg dir10: final FedAvg 0.9872 proposed 0.9905 max|diff| 0.0067
 accuracy nsl_binary iid: final FedAvg 0.7779 proposed 0.7769 max|diff| 0.0185
 accuracy nsl_binary dir03: final FedAvg 0.7401 proposed 0.7447 max|diff| 0.0245
 accuracy nsl_binary dir10: final FedAvg 0.7665 proposed 0.7742 max|diff| 0.0136

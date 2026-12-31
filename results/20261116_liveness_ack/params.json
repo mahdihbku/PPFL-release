@@ -1,0 +1,41 @@
+{
+  "timing": "results/20261020_role_timing_native_msm",
+  "out": "results/20261116_liveness_ack",
+  "Ns": [
+    1000,
+    3000
+  ],
+  "P": 64811,
+  "ratio": 0.1,
+  "rounds": 1000,
+  "A_max": 3,
+  "qs": [
+    0.0,
+    0.005,
+    0.01,
+    0.02,
+    0.05,
+    0.1
+  ],
+  "Ks": [
+    0,
+    10,
+    100,
+    1000
+  ],
+  "seeds": 3,
+  "client_mbps": 10.0,
+  "server_gbps": 1.0,
+  "deadline": 2.0,
+  "L_rules": [
+    "pow2_rho1",
+    "p_rho1",
+    "p_rho10"
+  ],
+  "taus": [
+    0,
+    2
+  ],
+  "adv_abort_only": false,
+  "elections_budget": 4000
+}

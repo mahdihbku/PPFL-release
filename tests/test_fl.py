@@ -1,6 +1,7 @@
-import numpy as np
-import torch
-import torch.nn as nn
+import pytest
+
+torch = pytest.importorskip("torch", reason="needs the fl extra (PyTorch)")
+nn = torch.nn
 
 from ppfl.fl import FixedPointFedAvg, SecureFedAvg
 from ppfl.protocol import Behavior

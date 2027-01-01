@@ -85,7 +85,7 @@ for the VRF.
 brew install libsodium            # macOS; on Debian/Ubuntu: sudo apt install libsodium-dev
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -e ".[test,bench]"     # add ",fl" for the accuracy experiments (torch, scikit-learn)
-.venv/bin/python -m pytest tests/                        # 95 tests
+.venv/bin/python -m pytest tests/                        # 95 tests; 3 need the "fl" extra and are skipped without it
 ```
 
 Set `PPFL_NATIVE_SODIUM=0` to force the PyNaCl fallback.
